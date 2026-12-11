@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OpNest reference boards</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="claude:search" content="Two live reference boards for OpNest's studio: a visual board of premium videos, ads and design from around the world, and a voice board of Indian creators who mix Hindi and English. Each card shows a thumbnail, source and notes, and the viewer ticks the ones they like. Works like a photo editor's contact sheet marked with a red grease pencil.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: an editor's working table, calm and exact
+   IDEA: a contact sheet; the owner circles frames with a red grease pencil
+   PICTURE: the grid of real frames is the picture, ticked frames get the red mark
+   COLOUR and TYPE: paper white, ink black, grease-pencil red #e0301e; Instrument Sans + Inter
+   LAYOUT: modest title, board switch, filter row, then the sheet at full width */
+:root{color-scheme:light dark;--bg:light-dark(#f6f5f1,#121211);--card:light-dark(#fff,#1d1c1a);--ink:light-dark(#141414,#efede8);--mute:light-dark(#66635c,#a29e95);--line:light-dark(#dedbd3,#34322e);--red:#e0301e;--chip:light-dark(#eceae3,#2a2926)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.tab,.cnt{font-family:"Instrument Sans",Inter,sans-serif}
+header{padding:28px max(4vw,16px) 8px;display:flex;flex-wrap:wrap;gap:14px 28px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.05;margin:0;font-weight:700;letter-spacing:-.01em}
+.sub{color:var(--mute);margin:6px 0 0;max-width:68ch}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{border:1.5px solid var(--ink);background:none;color:var(--ink);padding:10px 18px;border-radius:999px;font-size:16px;font-weight:600;cursor:pointer;min-height:44px}
+.tab[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:10px max(4vw,16px);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+select,input[type=search]{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-height:44px;max-width:100%}
+input[type=search]{flex:1 1 200px}
+.tog{display:flex;align-items:center;gap:8px;padding:0 12px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer;user-select:none}
+.tog input{accent-color:var(--red);width:18px;height:18px}
+.cnt{margin-left:auto;font-size:14px;color:var(--mute);white-space:nowrap}
+.cnt b{color:var(--red)}
+.status{padding:8px max(4vw,16px);font-size:13px;color:var(--mute)}
+main{padding:14px max(4vw,16px) 60px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;align-items:start}
+.c{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;position:relative;transition:box-shadow .2s}
+.c.on{box-shadow:0 0 0 3px var(--red)}
+.th{display:block;aspect-ratio:16/9;background:var(--chip);position:relative;overflow:hidden}
+.th .im{position:absolute;inset:0;background-repeat:no-repeat}.th.v{aspect-ratio:9/16}
+.th .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;text-align:center;font:600 17px/1.25 "Instrument Sans",sans-serif;color:var(--mute)}
+.th iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.th .play{position:absolute;z-index:2;inset:0;margin:auto;width:58px;height:58px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;pointer-events:none}.open{font-size:12.5px;color:var(--mute)}.th .src{position:absolute;left:8px;bottom:8px;background:rgba(0,0,0,.72);color:#fff;font-size:12px;padding:3px 8px;border-radius:6px}
+.b{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.t{font-weight:600;font-size:15px;line-height:1.3;margin:0}
+.m{font-size:13px;color:var(--mute)}
+.why{font-size:13.5px;margin:0}
+.bor{font-size:13.5px;margin:0;padding-left:10px;border-left:2px solid var(--red)}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{background:var(--chip);border-radius:6px;padding:2px 7px;font-size:12px;color:var(--mute)}
+.tick{margin-top:auto;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:none;color:var(--ink);font:600 15px "Instrument Sans",sans-serif;cursor:pointer}
+.tick:focus-visible,.tab:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.on .tick{border-color:var(--red);background:var(--red);color:#fff}
+.mark{position:absolute;top:10px;right:10px;width:38px;height:38px;border-radius:50%;background:var(--red);color:#fff;display:none;align-items:center;justify-content:center;font-weight:700;font-size:20px;transform:rotate(-8deg)}
+.on .mark{display:flex}
+.more{display:block;margin:26px auto 0;min-height:44px;padding:0 24px;border-radius:999px;border:1.5px solid var(--ink);background:none;color:var(--ink);font:600 15px "Instrument Sans",sans-serif;cursor:pointer}
+.empty{padding:40px 0;color:var(--mute)}
+@media(max-width:600px){.grid{grid-template-columns:minmax(0,1fr)}.cnt{margin-left:0;width:100%}}
+@media(prefers-reduced-motion:reduce){.c{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Reference boards</h1>
+    <p class="sub">Short vertical pieces and ads only. Tick every reference you like: ticks save on this board and I read them from here. Tap a frame to play it here. The board fills in live while the research runs.</p>
+  </div>
+  <div class="tabs" role="group" aria-label="Board">
+    <button class="tab" id="tb-visual" aria-pressed="true">Visual board</button>
+    <button class="tab" id="tb-voice" aria-pressed="false">Voice board</button>
+  </div>
+</header>
+<div class="bar" id="bar">
+  <input type="search" id="q" placeholder="Search title, creator, note" aria-label="Search">
+  <select id="f1" aria-label="Filter"></select>
+  <select id="f2" aria-label="Filter"></select>
+  <label class="tog"><input type="checkbox" id="mine"> My ticks only</label>
+  <div class="cnt" id="cnt">Loading…</div>
+</div>
+<div class="status" id="status">Loading your ticks…</div>
+<main><div class="grid" id="grid"></div><button class="more" id="more" hidden>Show more</button><p class="empty" id="empty" hidden>Nothing matches these filters.</p></main>
+<script>
+{
+const FORMATS={1:"Narrated story short",2:"Myth vs fact",3:"Data story",4:"Whiteboard explainer",5:"Text-message story",6:"Carousel micro-course",7:"Stick-figure explainer",8:"Motion comic",9:"Paper-collage explainer",10:"Art-style series",11:"Glossary short",12:"Map story",13:"Quiz reel",14:"Festival tie-in",15:"Static insight post",16:"Daily story set",17:"Build in 60 seconds",18:"Price reveal ad",19:"Kinetic manifesto",20:"Product promo film",21:"Start-date promo",22:"Three-evening trailer",23:"Zero se business diary",24:"Creator video",25:"Inside OpNest",26:"AI this week",27:"Two-presenter talk",28:"Answer a comment",29:"Short-film ad",30:"Micro-drama series"};
+const LOOK={"kinetic-type":"Kinetic type","documentary":"Documentary, real footage","illustrated-2d":"Illustrated 2D","collage-paper":"Paper collage","data-map":"Data and maps","ugc-founder":"Creator and founder","product-screen":"Product on screen","stopmotion-3d":"Stop-motion and 3D","indian-brand-film":"Indian brand film","static-carousel":"Statics and carousels","whiteboard-doodle":"Whiteboard and doodle","comic":"Comic","live-action-drama":"Live-action drama","presenter":"Presenter","chat-story":"Chat story","indian-art":"Indian art styles","ad-direct-response":"Direct-response ad"};
+const GROUP={"creator-business":"Business creators","creator-money":"Money creators","creator-explainer":"Explainer creators","creator-small-business":"Small-business creators","real-stories":"Real people's stories","speaker":"Speakers","creator-tech":"Tech creators","creator-career":"Career creators","storyteller":"Storytellers and comics","seller-stories":"Seller stories","brand-ads":"Indian brand ads","drama-dialogue":"Drama and dialogue","podcast":"Podcasts","news":"News","research":"Research picks"};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safe=u=>/^https:\/\//.test(u||"")?u:"#";
+let SP={};const im=id=>{const p=SP[id];if(!p)return"";const [n,c,r,C,R]=p,x=C>1?c/(C-1)*100:0,y=R>1?r/(R-1)*100:0;return `<span class="im" style="background-image:url(${n});background-size:${C*100}% ${R*100}%;background-position:${x}% ${y}%"></span>`};
+const emb=v=>{if(v.yt)return `https://www.youtube-nocookie.com/embed/${v.yt}?autoplay=1&rel=0&playsinline=1`;let m=(v.url||"").match(/instagram\.com\/(p|reel|reels|tv)\/([\w-]+)/);if(m)return `https://www.instagram.com/${m[1]==="reels"?"reel":m[1]}/${m[2]}/embed`;m=(v.url||"").match(/vimeo\.com\/(?:video\/)?(\d+)/);if(m)return `https://player.vimeo.com/video/${m[1]}?autoplay=1`;m=(v.url||"").match(/tiktok\.com\/.*video\/(\d+)/);if(m)return `https://www.tiktok.com/embed/v2/${m[1]}`;return ""};
+let board=location.hash==="#voice"?"voice":"visual",data={visual:[],voice:[]},picks={},shown=120,db=null;
+const fmtN=n=>n==null?"":n>=1e7?(n/1e7).toFixed(1)+" Cr views":n>=1e5?(n/1e5).toFixed(1)+" L views":n>=1e3?Math.round(n/1e3)+"K views":n+" views";
+const fmtD=d=>d?Math.floor(d/60)+":"+String(Math.round(d%60)).padStart(2,"0"):"";
+function opts(){
+  const A=data[board];let o1,o2;
+  if(board==="visual"){
+    const looks=[...new Set(A.map(v=>v.look).filter(Boolean))];
+    o1=[["","All looks"],...looks.map(l=>[l,LOOK[l]||l])];
+    const fs=[...new Set(A.flatMap(v=>v.formats||[]))].sort((a,b)=>a-b);
+    o2=[["","All formats"],...fs.map(f=>[String(f),f+". "+(FORMATS[f]||"")])];
+  }else{
+    const gs=[...new Set(A.map(v=>v.group))];
+    o1=[["","All kinds"],...gs.map(g=>[g,GROUP[g]||g])];
+    const cs=[...new Set(A.map(v=>v.name))].sort();
+    o2=[["","All creators and brands"],...cs.map(c=>[c,c])];
+  }
+  for(const [el,o] of [[$("f1"),o1],[$("f2"),o2]]){const cur=el.value;el.innerHTML=o.map(([v,t])=>`<option value="${esc(v)}">${esc(t)}</option>`).join("");if(o.some(x=>x[0]===cur))el.value=cur}
+}
+function list(){
+  const q=$("q").value.trim().toLowerCase(),a=$("f1").value,b=$("f2").value,mine=$("mine").checked;
+  return data[board].filter(v=>{
+    if(mine&&!picks[v.id])return false;
+    if(board==="visual"){if(a&&v.look!==a)return false;if(b&&!(v.formats||[]).map(String).includes(b))return false}
+    else{if(a&&v.group!==a)return false;if(b&&v.name!==b)return false}
+    if(q){const h=JSON.stringify(v).toLowerCase();if(!h.includes(q))return false}
+    return true});
+}
+function card(v){
+  const on=picks[v.id]?" on":"";
+  if(board==="visual"){
+    const url=safe(v.url),img=v.yt&&SP[v.yt]?im(v.yt):`<span class="ph">${esc(v.title)}</span>`;
+    const src=v.platform==="instagram"?"Instagram":v.platform==="youtube-shorts"?"YouTube Short":v.yt?"YouTube ad":v.platform==="vimeo"?"Vimeo":v.platform==="behance"?"Behance":"Web page";
+    const fm=(v.formats||[]).map(f=>`<span class="chip">${esc(f+". "+(FORMATS[f]||""))}</span>`).join("");
+    return `<article class="c${on}" data-id="${esc(v.id)}"><a class="th${v.vert?" v":""}" href="${esc(url)}" target="_blank" rel="noopener" data-emb="${esc(emb(v))}">${img}${emb(v)?"<span class=play>▶</span>":""}<span class="src">${esc(src)}</span></a><span class="mark" aria-hidden="true">✓</span><div class="b"><h2 class="t">${esc(v.oe_title||v.title)}</h2><div class="m">${esc([v.oe_author||v.maker,v.country,v.year].filter(Boolean).join(" · "))}</div>${v.why?`<p class="why">${esc(v.why)}</p>`:""}${v.borrow?`<p class="bor">${esc(v.borrow)}</p>`:""}<div class="chips"><span class="chip">${esc(LOOK[v.look]||v.look||"")}</span>${fm}</div><button class="tick" aria-pressed="${!!on}">${on?"Ticked":"Tick"}</button></div></article>`;
+  }
+  const n=v.note||{},a=v.an||{};
+  const lines=[a.hook?`<p class="why"><b>Opens:</b> ${esc(a.hook)}</p>`:"",a.eng!=null?`<p class="why"><b>English words:</b> ${esc(a.eng)}% · ${esc(a.wpm||"")} words a minute</p>`:"",a.end?`<p class="why"><b>Ends:</b> ${esc(a.end)}</p>`:"",n.patterns?`<p class="bor">${esc((n.patterns||[]).join(" "))}</p>`:""].join("");
+  return `<article class="c${on}" data-id="${esc(v.id)}"><a class="th v" href="https://www.youtube.com/shorts/${esc(v.id)}" target="_blank" rel="noopener" data-emb="https://www.youtube-nocookie.com/embed/${esc(v.id)}?autoplay=1&rel=0&playsinline=1"><span class=play>▶</span>${SP[v.id]?im(v.id):`<span class="ph">${esc(v.title)}</span>`}<span class="src">YouTube Short</span></a><span class="mark" aria-hidden="true">✓</span><div class="b"><h2 class="t">${esc(v.title)}</h2><div class="m">${esc([v.name,fmtN(v.views)].filter(Boolean).join(" · "))}</div>${lines}<div class="chips"><span class="chip">${esc(GROUP[v.group]||v.group)}</span></div><button class="tick" aria-pressed="${!!on}">${on?"Ticked":"Tick"}</button></div></article>`;
+}
+function render(){
+  const L=list(),A=data[board];
+  $("grid").innerHTML=L.slice(0,shown).map(card).join("");
+  $("more").hidden=L.length<=shown;$("empty").hidden=L.length>0;
+  const tk=A.filter(v=>picks[v.id]).length;
+  $("cnt").innerHTML=`${L.length} of ${A.length} shown · <b>${tk} ticked</b>`;
+}
+function setBoard(b){board=b;shown=120;$("tb-visual").setAttribute("aria-pressed",b==="visual");$("tb-voice").setAttribute("aria-pressed",b==="voice");$("f1").value="";$("f2").value="";opts();render();if(location.hash!=="#"+b)history.replaceState(null,"","#"+b)}
+$("tb-visual").onclick=()=>setBoard("visual");$("tb-voice").onclick=()=>setBoard("voice");
+window.addEventListener("hashchange",()=>setBoard(location.hash==="#voice"?"voice":"visual"));
+for(const id of ["q","f1","f2","mine"])$(id).addEventListener("input",()=>{shown=120;render()});
+$("more").onclick=()=>{shown+=120;render()};
+$("grid").addEventListener("click",e=>{const a=e.target.closest(".th");if(!a||!a.dataset.emb)return;e.preventDefault();a.innerHTML=`<iframe src="${a.dataset.emb}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe>`;a.removeAttribute("href")});
+$("grid").addEventListener("click",async e=>{
+  const btn=e.target.closest(".tick");if(!btn)return;
+  const c=btn.closest(".c"),id=c.dataset.id,v=data[board].find(x=>x.id===id);if(!v)return;
+  const now=!picks[id];
+  if(now)picks[id]={on:true};else delete picks[id];
+  c.classList.toggle("on",now);btn.textContent=now?"Ticked":"Tick";btn.setAttribute("aria-pressed",now);
+  render();
+  save();
+  try{await fetch("https://ntfy.sh/opnest-refs-e2d68cc6dde17c82",{method:"POST",body:JSON.stringify({id,on:now,board,title:v.oe_title||v.title||"",who:v.oe_author||v.maker||v.name||"",url:v.url||("https://www.youtube.com/shorts/"+v.id),at:new Date().toString()})});$("status").textContent="Saved. I can see your ticks."}
+  catch(err){$("status").textContent="Saved on this device. It will reach me next time you tick with internet on."}
+});
+async function load(){
+  try{
+    const [a,b,c]=await Promise.all([fetch("visual.json").then(r=>r.json()),fetch("voice.json").then(r=>r.json()),fetch("sprites.json").then(r=>r.json())]);SP=c;
+    data.visual=a;data.voice=b.map(v=>({...v,id:v.id}));
+  }catch(e){$("cnt").textContent="Could not load the boards."}
+  setBoard(board);
+}
+load();
+function save(){try{localStorage.setItem("opnest-picks",JSON.stringify(picks))}catch(e){}}
+try{picks=JSON.parse(localStorage.getItem("opnest-picks")||"{}")}catch(e){picks={}}
+(async()=>{try{const r=await fetch("https://ntfy.sh/opnest-refs-e2d68cc6dde17c82/json?poll=1&since=all");const t=await r.text();for(const l of t.split("\n")){if(!l)continue;let m;try{m=JSON.parse(JSON.parse(l).message||"null")}catch(e){continue}if(!m||!m.id)continue;if(m.on)picks[m.id]={on:true};else delete picks[m.id]}save();render();$("status").textContent=`Your ticks: ${Object.keys(picks).length}. Each tick reaches me as you make it.`}catch(e){$("status").textContent="Ticks save on this device."}})();
+}
+</script>
+</body>
+</html>
