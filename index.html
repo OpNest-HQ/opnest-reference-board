@@ -53,7 +53,7 @@ main{padding:14px max(4vw,16px) 60px}
 .on .tick{border-color:var(--red);background:var(--red);color:#fff}
 .mark{position:absolute;top:10px;right:10px;width:38px;height:38px;border-radius:50%;background:var(--red);color:#fff;display:none;align-items:center;justify-content:center;font-weight:700;font-size:20px;transform:rotate(-8deg)}
 .on .mark{display:flex}
-.more{display:block;margin:26px auto 0;min-height:44px;padding:0 24px;border-radius:999px;border:1.5px solid var(--ink);background:none;color:var(--ink);font:600 15px "Instrument Sans",sans-serif;cursor:pointer}
+.fh{grid-column:1/-1;margin:22px 0 0;font-size:24px;line-height:1.1;border-top:2px solid var(--ink);padding-top:12px}.fh span{font-size:14px;color:var(--mute);font-weight:500;margin-left:8px}.more{display:block;margin:26px auto 0;min-height:44px;padding:0 24px;border-radius:999px;border:1.5px solid var(--ink);background:none;color:var(--ink);font:600 15px "Instrument Sans",sans-serif;cursor:pointer}
 .empty{padding:40px 0;color:var(--mute)}
 @media(max-width:600px){.grid{grid-template-columns:minmax(0,1fr)}.cnt{margin-left:0;width:100%}}
 @media(prefers-reduced-motion:reduce){.c{transition:none}}
@@ -63,7 +63,7 @@ main{padding:14px max(4vw,16px) 60px}
 <header>
   <div>
     <h1>Reference boards</h1>
-    <p class="sub">Short vertical pieces and ads only. Tick every reference you like: ticks save on this board and I read them from here. Tap a frame to play it here. The board fills in live while the research runs.</p>
+    <p class="sub">Visual board: grouped by our formats. Every piece here was checked through frames across its whole length before it went up, and each card says what we take from it. Tap a frame to play it here, tick what you like. More formats are added as each one is checked.</p>
   </div>
   <div class="tabs" role="group" aria-label="Board">
     <button class="tab" id="tb-visual" aria-pressed="true">Visual board</button>
@@ -119,10 +119,10 @@ function list(){
 function card(v){
   const on=picks[v.id]?" on":"";
   if(board==="visual"){
-    const url=safe(v.url),img=v.yt&&SP[v.yt]?im(v.yt):`<span class="ph">${esc(v.title)}</span>`;
+    const url=safe(v.url),img=v.yt&&SP[v.yt]?im(v.yt):v.yt?`<img src="https://i.ytimg.com/vi/${esc(v.yt)}/hqdefault.jpg" alt="" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`:`<span class="ph">${esc(v.title)}</span>`;
     const src=v.platform==="instagram"?"Instagram":v.platform==="youtube-shorts"?"YouTube Short":v.yt?"YouTube ad":v.platform==="vimeo"?"Vimeo":v.platform==="behance"?"Behance":"Web page";
     const fm=(v.formats||[]).map(f=>`<span class="chip">${esc(f+". "+(FORMATS[f]||""))}</span>`).join("");
-    return `<article class="c${on}" data-id="${esc(v.id)}"><a class="th${v.vert?" v":""}" href="${esc(url)}" target="_blank" rel="noopener" data-emb="${esc(emb(v))}">${img}${emb(v)?"<span class=play>▶</span>":""}<span class="src">${esc(src)}</span></a><span class="mark" aria-hidden="true">✓</span><div class="b"><h2 class="t">${esc(v.oe_title||v.title)}</h2><div class="m">${esc([v.oe_author||v.maker,v.country,v.year].filter(Boolean).join(" · "))}</div>${v.why?`<p class="why">${esc(v.why)}</p>`:""}${v.borrow?`<p class="bor">${esc(v.borrow)}</p>`:""}<div class="chips"><span class="chip">${esc(LOOK[v.look]||v.look||"")}</span>${fm}</div><button class="tick" aria-pressed="${!!on}">${on?"Ticked":"Tick"}</button></div></article>`;
+    return `<article class="c${on}" data-id="${esc(v.id)}"><a class="th${v.vert?" v":""}" href="${esc(url)}" target="_blank" rel="noopener" data-emb="${esc(emb(v))}">${img}${emb(v)?"<span class=play>▶</span>":""}<span class="src">${esc(src)}</span></a><span class="mark" aria-hidden="true">✓</span><div class="b"><h2 class="t">${esc(v.oe_title||v.title)}</h2><div class="m">${esc([v.oe_author||v.maker,v.country,v.year].filter(Boolean).join(" · "))}</div>${v.why?`<p class="why"><b>What it does:</b> ${esc(v.why)}</p>`:""}${v.borrow?`<p class="bor"><b>What we take:</b> ${esc(v.borrow)}</p>`:""}<div class="chips">${v.look?`<span class="chip">${esc(LOOK[v.look]||v.look)}</span>`:""}${fm}</div><button class="tick" aria-pressed="${!!on}">${on?"Ticked":"Tick"}</button></div></article>`;
   }
   const n=v.note||{},a=v.an||{};
   const lines=[a.hook?`<p class="why"><b>Opens:</b> ${esc(a.hook)}</p>`:"",a.eng!=null?`<p class="why"><b>English words:</b> ${esc(a.eng)}% · ${esc(a.wpm||"")} words a minute</p>`:"",a.end?`<p class="why"><b>Ends:</b> ${esc(a.end)}</p>`:"",n.patterns?`<p class="bor">${esc((n.patterns||[]).join(" "))}</p>`:""].join("");
@@ -130,7 +130,7 @@ function card(v){
 }
 function render(){
   const L=list(),A=data[board];
-  $("grid").innerHTML=L.slice(0,shown).map(card).join("");
+  let S=L.slice(0,shown),html="";if(board==="visual"){S=[...S].sort((a,b)=>(a.formats?.[0]||99)-(b.formats?.[0]||99));let cur=null;for(const v of S){const f=v.formats?.[0];if(f!==cur){cur=f;const n=L.filter(x=>x.formats?.[0]===f).length;html+=`<h2 class="fh">${esc(f+". "+(FORMATS[f]||""))} <span>${n} checked</span></h2>`}html+=card(v)}}else html=S.map(card).join("");$("grid").innerHTML=html;
   $("more").hidden=L.length<=shown;$("empty").hidden=L.length>0;
   const tk=A.filter(v=>picks[v.id]).length;
   $("cnt").innerHTML=`${L.length} of ${A.length} shown · <b>${tk} ticked</b>`;
